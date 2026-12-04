@@ -1,0 +1,25 @@
+# Compose opcional. NÃO modifica o projeto. App no Tomcat 10.1 + Java 17; DB REMOTA (não localhost).
+#
+#   docker compose up --build
+#   app: http://localhost:8080/Supermercado/
+#
+# Preencha DB_* no .env (NÃO commitar senhas). Não usar `localhost` p/ o MySQL de fora do container.
+# Se você NÃO tiver MySQL remoto, este compose NÃO cria um MySQL; aponte DB_URL p/ um servidor remoto.
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: supermercado
+    container_name: supermercado
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: "${DB_URL:-jdbc:mysql://SEU_HOST_REMOTO:3306/supermercado_isa_yuri?useSSL=true&sslMode=REQUIRED&serverTimezone=America/Sao_Paulo}"
+      DB_USER: "${DB_USER:-appuser}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      DB_DRIVER: "${DB_DRIVER:-com.mysql.cj.jdbc.Driver}"
+      # MAIL_HOST / MAIL_PORT / MAIL_USER / MAIL_PASSWORD / MAIL_FROM ... (opcional)
+    restart: unless-stopped

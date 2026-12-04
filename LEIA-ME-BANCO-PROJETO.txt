@@ -1,0 +1,12 @@
+PROJETO SUPERMERCADO - BANCO DE DADOS
+
+1. Faça backup do banco atual antes de executar o SQL.
+2. No HeidiSQL, abra banco_supermercado_completo.sql e execute o script inteiro.
+   ATENÇÃO: o script apaga e recria supermercado_isa_yuri.
+3. A conexão Java está configurada para localhost, porta 3307, banco supermercado_isa_yuri, usuário root e senha 1234.
+4. Se seu MySQL usar outra porta, usuário ou senha, altere ConnectionFactory.java.
+5. Abra o projeto yurihenrique no NetBeans como projeto Maven e execute/implante no GlassFish 7.
+
+Ajustes realizados: suporte UTF-8 na conexão; ProdutoDAO agora lê e grava descricao e precoCusto; marca é opcional e pode ficar NULL; CadastroProduto permite a opção Sem marca.
+
+Observação: o projeto não foi executado contra um servidor MySQL/GlassFish nesta sessão. Faça o teste de implantação no seu ambiente.

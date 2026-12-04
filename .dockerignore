@@ -1,0 +1,10 @@
+target/
+target.root-backup/
+C:/
+.git/
+.idea/
+.vscode/
+nb-configuration.xml
+*.iml
+docker-compose.override.yml
+.env
