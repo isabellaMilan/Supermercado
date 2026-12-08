@@ -1,0 +1,51 @@
+# Build / Java
+target/
+!target/.gitkeep
+build/
+out/
+bin/
+classes/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# NetBeans / IDE
+nb-configuration.xml
+nbproject/private/
+nbproject/Makefile-*
+nbproject/Package-*
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Maven
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# Segredos / env
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+*.pem
+*.key
+
+# Lixo achado no projeto
+C:/
+C:/**
+C
+target.root-backup/
+target.root-backup/**
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker local
+docker-compose.override.yml
