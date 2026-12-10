@@ -99,7 +99,7 @@ região no host; sem `.brazilsouth-01` o DNS não resolve):
 ## 7. Entrega
 18. nomes ______/______ · 19. URL ______ · 20. `admin`/`admin123` (teste; **após `corrigir_usuario_admin.sql`**) · 21. **MySQL** · 22. **Azure App Service ou Render** (§8) · 23. provedor ______
 
-## 8. Render (app) + Railway MySQL (banco) — caminho escolhido pela dupla
+## 8. Render (app, serviço existente) + TiDB Cloud MySQL (banco) — caminho escolhido pela dupla
 > ⚠️ **Não use o `database.sql` solto em `Downloads/`**: é dump antigo, **sem a tabela `usuario`**
 > (login não funciona) e com `DROP/CREATE DATABASE`. O dump certo é
 > **`banco_supermercado_completo_remoto.sql`** (deste repo) + **`corrigir_usuario_admin.sql`**.
@@ -113,39 +113,43 @@ todas agora usam `jakarta.tags.core`. Testado localmente em Tomcat **10.1.49**/J
 MariaDB com o dump `_remoto.sql`: login 200, `admin/admin123` → 302, CRUD de categoria
 criar/alterar/excluir persistido no banco, Jasper PDF e Excel POI 200, logout 200.
 
-**Novo serviço (Blueprint `render.yaml`)**: nome `supermercado-isa-yuri` →
-URL `https://supermercado-isa-yuri.onrender.com/` (raiz). O Render **não tem MySQL**
-(grátis só Postgres, e free expira em 30 dias) — o projeto é MySQL/JDBC, então o banco fica externo:
+**Serviço no Render**: reaproveitar o **existente** `yuriisasupermarket`
+(`https://yuriisasupermarket.onrender.com/`, acesso da dupla) — só reimplantar com o repo corrigido
+(abaixo). O Render **não tem MySQL** (grátis só Postgres, e free expira em 30 dias) — o projeto é
+MySQL/JDBC, então o banco fica externo. O `render.yaml` (Blueprint, serviço novo
+`supermercado-isa-yuri`) fica apenas como alternativa se o serviço existente não puder trocar de repo.
 
-1. **Railway** (https://railway.app): conta nova começa em **Free Trial: $5 de crédito por 30 dias,
-   sem cartão**. `+ New → Database → MySQL`. No serviço MySQL: **Settings → Networking →
-   Add Public Access** (TCP Proxy) — sem isso só o host interno `*.railway.internal` existe e o
-   Render **não** alcança. Anote host/porta públicos (`MYSQL_PUBLIC_URL`), `MYSQLUSER`
-   (em geral `root`), `MYSQLPASSWORD`, `MYSQLDATABASE` na aba **Variables**.
-   ⚠️ Confira na página de preços do Railway no dia: planos/limites mudam; o trial de 30 dias
-   cobre o período de avaliação — **confirme banco + app no ar antes de enviar no GSA** e, se o
-   trial acabar, baixe para o plano Free no dashboard (serviço dorme sem tráfego e acorda no acesso).
+1. **TiDB Cloud (Starter, ex-Serverless)** (https://tidbcloud.com): criar conta →
+   **Create Instance/Cluster** (compatibilidade **MySQL**, região mais próxima/menor preço —
+   ex.: AWS sa-east-1 São Paulo ou us-east-1; **sem cartão**, sem spending limit = fica na quota grátis:
+   5 GiB de dados + 50M Request Units/mês por instância). Em **Connect** (Endpoint **Public**,
+   porta **4000**): anote host `gateway-*.aws.tidbcloud.com`, usuário `<prefixo>.root` e gere a senha.
+   ⚠️ Starter **exige TLS** (normal: JDBC com `sslMode=VERIFY_IDENTITY`, certificado público — sem
+   precisar baixar CA). Confira limites/preço no site no dia; sem gasto configurado, ao estourar a
+   quota ele bloqueia conexões até o dia 1º do mês seguinte — para este projeto (poucos MB) não chega perto.
 2. **Criar o banco e importar** (do seu PC, com `mysql` client; o remoto **não** tem CREATE DATABASE):
    ```bash
-   mysql -h <HOST_PUBLICO> -P <PORTA> -u root -p'<MYSQLPASSWORD>' \
+   mysql -h <TIDB_HOST> -P 4000 -u '<TIDB_USER>' -p'<TIDB_PASSWORD>' --ssl-mode=REQUIRED \
      -e "CREATE DATABASE IF NOT EXISTS supermercado_isa_yuri CHARACTER SET utf8mb4;"
-   mysql -h <HOST_PUBLICO> -P <PORTA> -u root -p'<MYSQLPASSWORD>' supermercado_isa_yuri < banco_supermercado_completo_remoto.sql
-   mysql -h <HOST_PUBLICO> -P <PORTA> -u root -p'<MYSQLPASSWORD>' supermercado_isa_yuri < corrigir_usuario_admin.sql
-   mysql -h <HOST_PUBLICO> -P <PORTA> -u root -p'<MYSQLPASSWORD>' supermercado_isa_yuri -e "SELECT nomeusuario FROM usuario;"
+   mysql -h <TIDB_HOST> -P 4000 -u '<TIDB_USER>' -p'<TIDB_PASSWORD>' --ssl-mode=REQUIRED supermercado_isa_yuri < banco_supermercado_completo_remoto.sql
+   mysql -h <TIDB_HOST> -P 4000 -u '<TIDB_USER>' -p'<TIDB_PASSWORD>' --ssl-mode=REQUIRED supermercado_isa_yuri < corrigir_usuario_admin.sql
+   mysql -h <TIDB_HOST> -P 4000 -u '<TIDB_USER>' -p'<TIDB_PASSWORD>' --ssl-mode=REQUIRED supermercado_isa_yuri -e "SELECT nomeusuario FROM usuario;"
    ```
-   (se o `MYSQLUSER` do Railway não puder criar database, importe no `MYSQLDATABASE` padrão e ajuste
-   o nome do banco na `DB_URL` do passo 4 — e nesse caso o `corrigir_usuario_admin.sql`, que tem
-   `USE supermercado_isa_yuri`, precisa ser ajustado à mão.)
-3. **Criar o serviço no Render a partir DESTE repo** (GitHub `isabellaMilan/Supermercado`, branch `main`):
-   Dashboard → **New → Blueprint** (lê o `render.yaml`) **ou** New → Web Service → ligar o repo,
-   Runtime **Docker**, root directory = raiz do repo. O `Dockerfile` compila com Maven (Java 17),
-   copia `Supermercado.war` como `ROOT.war` (contexto `/`) e escuta em `$PORT`. Health check `/login.jsp`.
+   (Se o dump der erro de FK/engine no TiDB, importe de novo com `SET FOREIGN_KEY_CHECKS=0;`
+   antes das tabelas — os DAOs não dependem de FK para o CRUD básico; não apague dados já gravados.)
+3. **Reimplantar o serviço existente no Render**: serviço `yuriisasupermarket` → **Settings**:
+   confira **Runtime = Docker**, **Repository** = `isabellaMilan/Supermercado`, **Branch** `main`,
+   **Root Directory** vazio, **Dockerfile Path** `./Dockerfile`. Se o repo atual for outro e os campos
+   forem editáveis, troque para este repo; se **não** forem editáveis, não crie duplicado sem avisar:
+   ou se publica a correção no repo hoje conectado, ou se cria serviço novo pelo Blueprint.
+   O `Dockerfile` compila com Maven (Java 17), copia `Supermercado.war` como `ROOT.war`
+   (contexto `/`) e escuta em `$PORT`.
 4. **Env vars no Render** (serviço → Environment; salvar já redeploya):
-   `DB_URL=jdbc:mysql://<HOST_PUBLICO>:<PORTA>/supermercado_isa_yuri?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo`,
-   `DB_USER`, `DB_PASSWORD` (e `DB_DRIVER=com.mysql.cj.jdbc.Driver`, já vem do Blueprint).
+   `DB_URL=jdbc:mysql://<TIDB_HOST>:4000/supermercado_isa_yuri?sslMode=VERIFY_IDENTITY&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=America/Sao_Paulo`,
+   `DB_USER=<TIDB_USER>`, `DB_PASSWORD=<TIDB_PASSWORD>` (e `DB_DRIVER=com.mysql.cj.jdbc.Driver`).
 5. **Testar** (checklist §5): `/login.jsp` 200 → login `admin/admin123` → cadastrar/alterar/excluir →
    sair e entrar de novo (dados persistem) → relatórios PDF/XLSX. Render Free hiberna após ~15 min
    sem acesso (1º acesso demora ~1 min); logs em serviço → Logs
-   (`Communications link failure` = `DB_URL`/proxy errado; `Access denied` = usuário/senha).
-   Entrega: item 19 = `https://supermercado-isa-yuri.onrender.com/`, 20 = `admin`/`admin123`,
-   21 = **MySQL**, 22 = **Render**, 23 = **Railway (MySQL)**.
+   (`Communications link failure` = `DB_URL`/host/TLS errado; `Access denied` = usuário/senha).
+   Entrega: item 19 = `https://yuriisasupermarket.onrender.com/`, 20 = `admin`/`admin123`,
+   21 = **MySQL** (compatível), 22 = **Render**, 23 = **TiDB Cloud (MySQL-compatible)**.
