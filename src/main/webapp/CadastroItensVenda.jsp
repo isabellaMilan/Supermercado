@@ -4,7 +4,7 @@ Created on : 7 de ago de 2026
 Author     : 14095977680
 --%>
 
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 
 <%@include file="menu.jsp" %>

@@ -1,0 +1,29 @@
+# Blueprint do Render — app Java (Tomcat 10.1 + Java 17, Docker) na raiz "/".
+# Banco NAO fica no Render: o projeto e MySQL/JDBC, entao DB_* apontam para um
+# MySQL externo acessivel pela internet (ex.: Railway MySQL com TCP Proxy publico).
+#   DB_URL=jdbc:mysql://HOST_PUBLICO:PORTA/supermercado_isa_yuri?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+#   DB_USER / DB_PASSWORD = credenciais desse banco (prompt de sync:false no deploy)
+# Free: servico hiberna apos 15 min sem trafego (primeiro acesso demora ~1 min).
+services:
+  - type: web
+    # Nome ANTIGO "yuriisasupermarket" já está em uso por outro serviço (deploy quebrado,
+    # 500 no login). Novo serviço => URL https://supermercado-isa-yuri.onrender.com/
+    name: supermercado-isa-yuri
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /login.jsp
+    envVars:
+      - key: DB_DRIVER
+        value: com.mysql.cj.jdbc.Driver
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: CATALINA_OPTS
+        value: -Xms128m -Xmx384m -Dfile.encoding=UTF-8

@@ -7,10 +7,10 @@
 #   docker build -t supermercado .
 # Run (DB REMOTA; não usar localhost de dentro do container):
 #   docker run -p 8080:8080 \
-#     -e DB_URL='jdbc:mysql://<HOST>:<PORT>/supermercado_isa_yuri?useSSL=true&sslMode=REQUIRED&serverTimezone=America/Sao_Paulo' \
+#     -e DB_URL='jdbc:mysql://<HOST>:<PORT>/supermercado_isa_yuri?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo' \
 #     -e DB_USER='<USER>' -e DB_PASSWORD='<PASS>' -e DB_DRIVER='com.mysql.cj.jdbc.Driver' \
 #     supermercado
-# App: http://localhost:8080/Supermercado/   (ou / se publicar ROOT.war)
+# App: http://localhost:8080/   (ROOT.war = contexto raiz; no Render usa a variavel $PORT)
 
 # ---------- Stage 1: build ----------
 FROM maven:3.9-eclipse-temurin-17 AS build
@@ -34,7 +34,13 @@ FROM tomcat:10.1-jdk17
 # (opcional) remover apps default do Tomcat; não toca no seu projeto
 RUN rm -rf /usr/local/tomcat/webapps/*
 
-# copiar o WAR gerado; contexto /Supermercado. Para raiz, copiar como ROOT.war (sem alterar o projeto).
-COPY --from=build /src/target/Supermercado.war /usr/local/tomcat/webapps/Supermercado.war
+# Copiar como ROOT.war: contexto raiz "/" (URL publica do Render sem /Supermercado).
+# O WAR montado pelo Maven ja traz o JSTL (org.glassfish.web) em WEB-INF/lib;
+# sem ele as paginas com <c:...> dao 500 "JSTL uri cannot be resolved" no Tomcat.
+COPY --from=build /src/target/Supermercado.war /usr/local/tomcat/webapps/ROOT.war
 
 EXPOSE 8080
+
+# Render: o servico deve escutar em $PORT (padrao 10000). Troca a porta do Connector
+# no start; localmente sem $PORT mantem 8080.
+CMD sed -i "s/port=\"8080\"/port=\"${PORT:-8080}\"/" /usr/local/tomcat/conf/server.xml && exec catalina.sh run

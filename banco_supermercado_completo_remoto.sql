@@ -1,7 +1,7 @@
 
 
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+-- Script para banco remoto JA criado (sem DROP/CREATE DATABASE).
+-- Crie antes o banco supermercado_isa_yuri e importe com esse banco selecionado.
 
 
 
