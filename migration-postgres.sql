@@ -46,6 +46,15 @@ CREATE TABLE IF NOT EXISTS funcionarios (
     dataadmissao VARCHAR(30)
 );
 
+CREATE TABLE IF NOT EXISTS usuario (
+    id SERIAL PRIMARY KEY,
+    nomeusuario VARCHAR(100) NOT NULL UNIQUE,
+    senhahash VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    token_recuperacao VARCHAR(255),
+    token_expiracao TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS marcas (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255),
@@ -163,6 +172,7 @@ SELECT setval(pg_get_serial_sequence('categoria','id'),           COALESCE((SELE
 SELECT setval(pg_get_serial_sequence('clientes','id'),            COALESCE((SELECT MAX(id) FROM clientes), 0) + 1, false);
 SELECT setval(pg_get_serial_sequence('fornecedores','id'),        COALESCE((SELECT MAX(id) FROM fornecedores), 0) + 1, false);
 SELECT setval(pg_get_serial_sequence('funcionarios','id'),        COALESCE((SELECT MAX(id) FROM funcionarios), 0) + 1, false);
+SELECT setval(pg_get_serial_sequence('usuario','id'),             COALESCE((SELECT MAX(id) FROM usuario), 0) + 1, false);
 SELECT setval(pg_get_serial_sequence('marcas','id'),              COALESCE((SELECT MAX(id) FROM marcas), 0) + 1, false);
 SELECT setval(pg_get_serial_sequence('unidadesmedida','id'),      COALESCE((SELECT MAX(id) FROM unidadesmedida), 0) + 1, false);
 SELECT setval(pg_get_serial_sequence('produto','idproduto'),      COALESCE((SELECT MAX(idproduto) FROM produto), 0) + 1, false);

@@ -41,6 +41,15 @@ CREATE TABLE IF NOT EXISTS funcionarios (
     dataadmissao VARCHAR(30)
 );
 
+CREATE TABLE IF NOT EXISTS usuario (
+    id SERIAL PRIMARY KEY,
+    nomeusuario VARCHAR(100) NOT NULL UNIQUE,
+    senhahash VARCHAR(255) NOT NULL,
+    email VARCHAR(255),
+    token_recuperacao VARCHAR(255),
+    token_expiracao TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS marcas (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(255),
