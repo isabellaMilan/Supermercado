@@ -71,7 +71,9 @@ CREATE TABLE IF NOT EXISTS unidadesmedida (
 CREATE TABLE IF NOT EXISTS produto (
     idproduto SERIAL PRIMARY KEY,
     nome VARCHAR(255),
+    descricao TEXT,
     preco NUMERIC(12,2),
+    precocusto NUMERIC(12,2),
     categoriaid INTEGER REFERENCES categoria(id),
     marcaid INTEGER REFERENCES marcas(id),
     unidadeid INTEGER REFERENCES unidadesmedida(id),
