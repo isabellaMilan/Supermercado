@@ -31,15 +31,15 @@ public class RelatorioExcelControlador extends HttpServlet {
                 case "margem_lucro":
                     titulo = "Margem de Lucro por Produto";
                     aba(wb, e, con, "Margem", titulo,
-                        "SELECT p.nome AS Produto, p.precoCusto AS 'Custo (R$)', p.preco AS 'Venda (R$)', "
-                      + "ROUND((p.preco-p.precoCusto)/NULLIF(p.preco,0)*100,2) AS 'Margem (%)' FROM produto p ORDER BY 4",
+                        "SELECT p.nome AS Produto, p.precoCusto AS \"Custo (R$)\", p.preco AS \"Venda (R$)\", "
+                      + "ROUND((p.preco-p.precoCusto)/NULLIF(p.preco,0)*100,2) AS \"Margem (%)\" FROM produto p ORDER BY 4",
                         3, 20.0, new int[]{});
                     break;
                 case "compras_fornecedor":
                     titulo = "Compras por Fornecedor";
                     aba(wb, e, con, "Compras", titulo,
                         "SELECT f.nome AS Fornecedor, COUNT(DISTINCT i.entradaId) AS Entradas, SUM(i.quantidade) AS Quantidade, "
-                      + "SUM(i.subtotal) AS 'Total (R$)' FROM itensentradaestoque i JOIN produto p ON p.idProduto=i.produtoId "
+                      + "SUM(i.subtotal) AS \"Total (R$)\" FROM itensentradaestoque i JOIN produto p ON p.idProduto=i.produtoId "
                       + "JOIN fornecedores f ON f.id=p.fornecedorId GROUP BY f.nome ORDER BY 4 DESC",
                         -1, 0, new int[]{2, 3});
                     break;
@@ -47,25 +47,25 @@ public class RelatorioExcelControlador extends HttpServlet {
                     titulo = "Vigência das Promoções";
                     aba(wb, e, con, "Promoções", titulo,
                         "SELECT pr.nome AS Promocao, pr.tipo AS Tipo, pr.valor AS Valor, pr.dataInicio AS Inicio, pr.dataFim AS Fim, "
-                      + "COUNT(pp.id) AS Produtos, CASE WHEN CURDATE() BETWEEN pr.dataInicio AND pr.dataFim THEN 'VIGENTE' "
-                      + "WHEN CURDATE() < pr.dataInicio THEN 'FUTURA' ELSE 'ENCERRADA' END AS Situacao "
+                      + "COUNT(pp.id) AS Produtos, CASE WHEN CURRENT_DATE BETWEEN pr.dataInicio AND pr.dataFim THEN 'VIGENTE' "
+                      + "WHEN CURRENT_DATE < pr.dataInicio THEN 'FUTURA' ELSE 'ENCERRADA' END AS Situacao "
                       + "FROM promocoes pr LEFT JOIN produtospromocao pp ON pp.promocaoId=pr.id GROUP BY pr.id ORDER BY pr.dataInicio",
                         -1, 0, new int[]{});
                     break;
                 case "folha_pagamento":
                     titulo = "Folha de Pagamento";
                     aba(wb, e, con, "Por cargo", titulo + " por Cargo",
-                        "SELECT cargo AS Cargo, COUNT(*) AS Funcionarios, SUM(salario) AS 'Total (R$)', ROUND(AVG(salario),2) AS 'Media (R$)' "
+                        "SELECT cargo AS Cargo, COUNT(*) AS Funcionarios, SUM(salario) AS \"Total (R$)\", ROUND(AVG(salario),2) AS \"Media (R$)\" "
                       + "FROM funcionarios GROUP BY cargo ORDER BY 3 DESC", -1, 0, new int[]{1, 2});
                     aba(wb, e, con, "Funcionários", titulo + " - Detalhe",
-                        "SELECT nome AS Nome, cargo AS Cargo, dataAdmissao AS Admissao, salario AS 'Salario (R$)' FROM funcionarios ORDER BY cargo, nome",
+                        "SELECT nome AS Nome, cargo AS Cargo, dataAdmissao AS Admissao, salario AS \"Salario (R$)\" FROM funcionarios ORDER BY cargo, nome",
                         -1, 0, new int[]{3});
                     break;
                 case "valor_estoque":
                     titulo = "Valor do Estoque por Categoria";
                     aba(wb, e, con, "Estoque", titulo,
-                        "SELECT c.nome AS Categoria, SUM(e.quantidadeTotal) AS Quantidade, ROUND(SUM(e.quantidadeTotal*p.precoCusto),2) AS 'Valor custo (R$)', "
-                      + "ROUND(SUM(e.quantidadeTotal*p.preco),2) AS 'Valor venda (R$)' FROM estoque e JOIN produto p ON p.idProduto=e.produtoId "
+                        "SELECT c.nome AS Categoria, SUM(e.quantidadeTotal) AS Quantidade, ROUND(SUM(e.quantidadeTotal*p.precoCusto),2) AS \"Valor custo (R$)\", "
+                      + "ROUND(SUM(e.quantidadeTotal*p.preco),2) AS \"Valor venda (R$)\" FROM estoque e JOIN produto p ON p.idProduto=e.produtoId "
                       + "JOIN categoria c ON c.id=p.categoriaId GROUP BY c.nome ORDER BY 3 DESC", -1, 0, new int[]{1, 2, 3});
                     break;
                 default:
